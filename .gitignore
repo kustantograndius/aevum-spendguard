@@ -1,0 +1,13 @@
+# Foundry
+cache/
+out/
+broadcast/*/31337/
+broadcast/*/44005/dry-run/
+
+# Keys — NEVER commit private keys
+keys/
+.env
+
+# Python
+agent/.venv/
+__pycache__/
