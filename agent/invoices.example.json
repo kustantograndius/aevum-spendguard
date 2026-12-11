@@ -1,0 +1,17 @@
+[
+  {
+    "payee": "0x5458DF6a82300678817DC737e543115Ee7e5CC31",
+    "amount": 25,
+    "memo": "invoice #1001 \u2014 research brief"
+  },
+  {
+    "payee": "0x000000000000000000000000000000000000dEaD",
+    "amount": 5,
+    "memo": "invoice #1002 \u2014 payee NOT allowlisted"
+  },
+  {
+    "payee": "0x5458DF6a82300678817DC737e543115Ee7e5CC31",
+    "amount": 45,
+    "memo": "invoice #1003 \u2014 data labelling"
+  }
+]
