@@ -1,0 +1,106 @@
+{
+  "product": "SpendGuard \u2014 agent payment vault with scoped session keys",
+  "generatedAt": "2026-11-22T18:06:50Z",
+  "network": {
+    "rpc": "http://127.0.0.1:8545",
+    "chainId": 31337,
+    "explorer": "(local)"
+  },
+  "contracts": {
+    "vault": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+    "token": "0x5FbDB2315678afecb367f032d93F642f64180aa3"
+  },
+  "actors": {
+    "principal": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    "sessionKey": "0x7331CB16Ee9D966b5faBCDfbC728c56c2E407FEF",
+    "payee": "0x5458DF6a82300678817DC737e543115Ee7e5CC31"
+  },
+  "policy": {
+    "perTxCap": 50,
+    "dailyCap": 120,
+    "expiry": 1795975610,
+    "agentId": 8004
+  },
+  "setup": {
+    "sessionGasTopUp": {
+      "tx": "0x04678b38cf3d32116780fe5aa7c9396d3229f43f271e798482d37eb1be96e487",
+      "status": 1
+    },
+    "deposit": {
+      "approveTx": "0x8f024519184a7a9c6a6a37ded09555f5790802a308b089d9ddecc2e176ee324f",
+      "depositTx": "0x95589e31df0b68115d4198e6409051fa7216a79fb1ac6cd98deb6f63e3400903",
+      "status": 1
+    },
+    "setPolicy": {
+      "tx": "0xf19d788ffcc18c7ef5c625dae320ec529c9faf54cc9a8532b14b874e68bed68e",
+      "status": 1
+    },
+    "addPayee": {
+      "tx": "0x8eaeb0cd24154621c2d7b320a68fb9eba6ffbed267462c31319ed852bc08ca26",
+      "status": 1
+    },
+    "revoke": {
+      "tx": "0x43e30eb84723b0142ba07b978d4761f222ce5a6d5d4b34a76b817e50630ddd0a",
+      "status": 1
+    }
+  },
+  "flows": [
+    {
+      "flow": "1-normal-payment",
+      "action": "agent pays 40 tUSD8 (within caps, allowlisted payee)",
+      "expected": "SUCCESS",
+      "txHash": "0xffe702aafe686ccee8382cdc933a05b5c889a0c23528d650bf3b14e1db6bac65",
+      "status": 1,
+      "error": null,
+      "explorer": "0xffe702aafe686ccee8382cdc933a05b5c889a0c23528d650bf3b14e1db6bac65",
+      "verdict": "MATCH"
+    },
+    {
+      "flow": "2-above-per-tx-cap",
+      "action": "agent pays 60 tUSD8 (per-tx cap is 50)",
+      "expected": "REJECTED (AbovePerTxCap)",
+      "txHash": "0xa27eb5cf475205c0a291a72b5210244aa978476c72b5521336c3d3c6af88eeef",
+      "status": 0,
+      "error": "AbovePerTxCap",
+      "explorer": "0xa27eb5cf475205c0a291a72b5210244aa978476c72b5521336c3d3c6af88eeef",
+      "verdict": "MATCH"
+    },
+    {
+      "flow": "3-after-expiry",
+      "action": "agent pays 10 tUSD8 after the policy expiry",
+      "expected": "REJECTED (PolicyExpired)",
+      "txHash": "0x136ff8434544faca90954e2e8b42c129e68277bf461ca3c0041cf827f2a7d488",
+      "status": 0,
+      "error": "PolicyExpired",
+      "explorer": "0x136ff8434544faca90954e2e8b42c129e68277bf461ca3c0041cf827f2a7d488",
+      "verdict": "MATCH"
+    },
+    {
+      "flow": "4-after-revoke",
+      "action": "agent pays 10 tUSD8 after the principal revoked the key",
+      "expected": "REJECTED (KeyRevoked)",
+      "txHash": "0xc167ff2b2e868d1c6544868ac6cd5bf392a0d61a3de38947998b066df487e5ae",
+      "status": 0,
+      "error": "KeyRevoked",
+      "explorer": "0xc167ff2b2e868d1c6544868ac6cd5bf392a0d61a3de38947998b066df487e5ae",
+      "verdict": "MATCH"
+    }
+  ],
+  "finalState": {
+    "policy": {
+      "perTxCap": 50.0,
+      "dailyCap": 120.0,
+      "expiry": 1795975610,
+      "agentId": 8004,
+      "active": true,
+      "revoked": true,
+      "spentToday": 0.0
+    },
+    "balances": {
+      "vault": 460.0,
+      "sessionNative": 0.49974612439016974,
+      "payee": 40.0
+    }
+  },
+  "allFlowsMatch": true
+}
