@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpendGuard — Agent Payment Vault</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 880px; padding: 0 1rem; line-height: 1.5; }
+  h1 { font-size: 1.6rem; margin-bottom: .2rem; }
+  .sub { opacity: .75; margin-top: 0; }
+  .card { border: 1px solid #8884; border-radius: 10px; padding: 1rem 1.2rem; margin: 1rem 0; }
+  .mono { font-family: ui-monospace, monospace; font-size: .82rem; word-break: break-all; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { text-align: left; padding: .45rem .5rem; border-bottom: 1px solid #8883; vertical-align: top; }
+  .ok { color: #1a9e54; font-weight: 600; }
+  .rej { color: #d0543a; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .6rem 1.2rem; }
+  .k { opacity: .65; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
+</style>
+</head>
+<body>
+<h1>SpendGuard</h1>
+<p class="sub">A payment vault that lets an autonomous agent spend a principal's stablecoins
+only inside a narrow, on-chain policy — per-transaction cap, daily cap, expiry, payee
+allowlist, instant revocation. Built for the Aevum Builder Challenge #1 (QDay Aevum testnet).</p>
+
+<div class="card" id="meta">Loading demo results…</div>
+<div class="card"><h3 style="margin-top:0">Demo flows</h3><table id="flows">
+  <thead><tr><th>Flow</th><th>Expected</th><th>Transaction</th><th>Result</th></tr></thead>
+  <tbody></tbody></table></div>
+<div class="card" id="final"></div>
+
+<script>
+fetch('../demo/demo-results.json').then(r => r.json()).then(d => {
+  const tx = h => d.network.explorer && !d.network.explorer.includes('local')
+    ? `<a class="mono" href="${d.network.explorer}/tx/${h}">${h.slice(0,18)}…</a>`
+    : `<span class="mono">${h}</span>`;
+  document.getElementById('meta').innerHTML = `
+    <div class="grid">
+      <div><div class="k">Network</div>chain ${d.network.chainId}</div>
+      <div><div class="k">Vault</div><span class="mono">${d.contracts.vault}</span></div>
+      <div><div class="k">Token</div><span class="mono">${d.contracts.token}</span></div>
+      <div><div class="k">Principal</div><span class="mono">${d.actors.principal}</span></div>
+      <div><div class="k">Session key (agent)</div><span class="mono">${d.actors.sessionKey}</span></div>
+      <div><div class="k">Policy</div>≤ ${d.policy.perTxCap} / tx · ≤ ${d.policy.dailyCap} / day · ERC-8004 agent id ${d.policy.agentId}</div>
+    </div>`;
+  document.querySelector('#flows tbody').innerHTML = d.flows.map(f => `
+    <tr><td>${f.action}</td><td>${f.expected}</td><td>${f.txHash ? tx(f.txHash) : '—'}</td>
+    <td class="${f.status === 1 ? 'ok' : 'rej'}">${f.status === 1 ? 'settled' : 'rejected on-chain (' + f.error + ')'} — ${f.verdict}</td></tr>`).join('');
+  const fs = d.finalState;
+  document.getElementById('final').innerHTML = `
+    <strong>Final state</strong> — vault balance ${fs.balances.vault} · payee received ${fs.balances.payee} ·
+    policy revoked: ${fs.policy.revoked} · all flows matched expectation: <strong>${d.allFlowsMatch}</strong>`;
+}).catch(() => {
+  document.getElementById('meta').textContent =
+    'Serve this folder over HTTP to view live demo data, e.g. `python3 -m http.server` from the repo root, then open /docs/dashboard.html.';
+});
+</script>
+</body>
+</html>
